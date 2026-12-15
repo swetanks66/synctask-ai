@@ -1,0 +1,5 @@
+import { Trash2 } from 'lucide-react'
+export default function TaskList({tasks,onStatus,onDelete,board}) {
+ const card=t=><article className="task" key={t.id}><input aria-label={'Complete '+t.title} type="checkbox" checked={t.status==='Completed'} onChange={e=>onStatus(t.id,e.target.checked?'Completed':'To Do')}/><div className="task-copy"><strong className={t.status==='Completed'?'done':''}>{t.title}</strong><small>{t.category} · {t.priority} · {t.minutes} min</small></div><select aria-label="Status" value={t.status} onChange={e=>onStatus(t.id,e.target.value)}>{['To Do','In Progress','Completed'].map(s=><option key={s}>{s}</option>)}</select><button aria-label="Delete task" onClick={()=>onDelete(t.id)}><Trash2 size={16}/></button></article>
+ return board?<div className="board">{['To Do','In Progress','Completed'].map(s=><section key={s}><h3>{s}</h3>{tasks.filter(t=>t.status===s).map(card)}</section>)}</div>:<div className="tasks">{tasks.length?tasks.map(card):<p>No tasks found.</p>}</div>
+}

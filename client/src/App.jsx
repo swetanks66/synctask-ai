@@ -54,10 +54,12 @@ const initial = [
 ];
 
 export default function App() {
-  // 1. State management
+  // 1. Application state
 
   const [tasks, setTasks] = useState(initial);
+
   const [view, setView] = useState("Overview");
+
   const [query, setQuery] = useState("");
 
   const [filters, setFilters] = useState({
@@ -68,7 +70,9 @@ export default function App() {
   });
 
   const [showTaskForm, setShowTaskForm] = useState(false);
+
   const [editingTask, setEditingTask] = useState(null);
+
   const [defaultStatus, setDefaultStatus] = useState("To Do");
 
   // 2. Dashboard statistics
@@ -84,6 +88,7 @@ export default function App() {
   ).length;
 
   const currentDate = new Date();
+
   currentDate.setHours(0, 0, 0, 0);
 
   const overdueTasks = tasks.filter((task) => {
@@ -128,7 +133,7 @@ export default function App() {
     );
   });
 
-  // 4. Advanced filtering and sorting
+  // 4. Filtering and sorting
 
   const priorityOrder = {
     High: 1,
@@ -171,7 +176,7 @@ export default function App() {
       }
     });
 
-  // 5. Open create task modal
+  // 5. Open task creation modal
 
   function openTaskForm(status = "To Do") {
     setDefaultStatus(status);
@@ -179,7 +184,7 @@ export default function App() {
     setShowTaskForm(true);
   }
 
-  // 6. Open edit task modal
+  // 6. Open task editing modal
 
   function editTask(task) {
     setEditingTask(task);
@@ -197,8 +202,8 @@ export default function App() {
 
   function saveTask(taskData) {
     if (editingTask) {
-      setTasks((prev) =>
-        prev.map((task) =>
+      setTasks((prevTasks) =>
+        prevTasks.map((task) =>
           task.id === editingTask.id
             ? {
                 ...task,
@@ -209,8 +214,8 @@ export default function App() {
         ),
       );
     } else {
-      setTasks((prev) => [
-        ...prev,
+      setTasks((prevTasks) => [
+        ...prevTasks,
         {
           ...taskData,
           id: taskData.id ?? crypto.randomUUID(),
@@ -224,18 +229,50 @@ export default function App() {
   // 9. Update task status
 
   function updateStatus(id, status) {
-    setTasks((prev) =>
-      prev.map((task) => (task.id === id ? { ...task, status } : task)),
+    setTasks((prevTasks) =>
+      prevTasks.map((task) =>
+        task.id === id
+          ? {
+              ...task,
+              status,
+            }
+          : task,
+      ),
     );
   }
 
   // 10. Delete task
 
   function deleteTask(id) {
-    setTasks((prev) => prev.filter((task) => task.id !== id));
+    setTasks((prevTasks) => prevTasks.filter((task) => task.id !== id));
   }
 
-  // 11. Render dashboard
+  // 11. Toggle individual subtask
+
+  function toggleSubtask(taskId, subtaskId) {
+    setTasks((prevTasks) =>
+      prevTasks.map((task) => {
+        if (task.id !== taskId) {
+          return task;
+        }
+
+        return {
+          ...task,
+
+          subtasks: (task.subtasks || []).map((subtask) =>
+            subtask.id === subtaskId
+              ? {
+                  ...subtask,
+                  completed: !subtask.completed,
+                }
+              : subtask,
+          ),
+        };
+      }),
+    );
+  }
+
+  // 12. Dashboard layout
 
   return (
     <div className="layout">
@@ -250,7 +287,7 @@ export default function App() {
 
         <Greeting name="Swetank" tasks={tasks} />
 
-        {/* Statistics cards */}
+        {/* Dashboard statistics */}
 
         <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 my-4">
           <StatsCard
@@ -314,7 +351,7 @@ export default function App() {
           </button>
         </div>
 
-        {/* Search and advanced filters */}
+        {/* Search and filters */}
 
         <TaskFilters
           query={query}
@@ -323,7 +360,7 @@ export default function App() {
           setFilters={setFilters}
         />
 
-        {/* Switch between Kanban board and task list */}
+        {/* Switch between Kanban and list view */}
 
         {view === "Board" ? (
           <KanbanBoard
@@ -340,11 +377,12 @@ export default function App() {
             onStatus={updateStatus}
             onDelete={deleteTask}
             onEdit={editTask}
+            onToggleSubtask={toggleSubtask}
           />
         )}
       </main>
 
-      {/* Right sidebar: AI assistant and focus timer */}
+      {/* Right sidebar - AI assistant and focus engine */}
 
       <Assistant tasks={tasks} />
 

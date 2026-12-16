@@ -7,6 +7,8 @@ import {
   Pencil,
   Trash2,
   CheckSquare,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 
 const priorityStyles = {
@@ -31,10 +33,23 @@ const categoryStyles = {
   Health: "#559B7E",
 };
 
-export default function TaskItem({ task, onStatus, onDelete, onEdit }) {
+export default function TaskItem({
+  task,
+  onStatus,
+  onDelete,
+  onEdit,
+  onToggleSubtask,
+}) {
+  // 1. Local UI state
+
   const [showMenu, setShowMenu] = useState(false);
+  const [showSubtasks, setShowSubtasks] = useState(false);
+
+  // 2. Task completion status
 
   const isCompleted = task.status === "Completed";
+
+  // 3. Subtask progress
 
   const subtasks = task.subtasks || [];
 
@@ -44,7 +59,11 @@ export default function TaskItem({ task, onStatus, onDelete, onEdit }) {
     ? Math.round((completedSubtasks / subtasks.length) * 100)
     : 0;
 
+  // 4. Priority styling
+
   const priority = priorityStyles[task.priority] || priorityStyles.Medium;
+
+  // 5. Deadline calculation
 
   const deadline = task.dueDate ? new Date(`${task.dueDate}T00:00:00`) : null;
 
@@ -60,6 +79,8 @@ export default function TaskItem({ task, onStatus, onDelete, onEdit }) {
         year: "numeric",
       })
     : "No deadline";
+
+  // 6. Task actions
 
   function handleComplete() {
     onStatus(task.id, isCompleted ? "To Do" : "Completed");
@@ -77,6 +98,8 @@ export default function TaskItem({ task, onStatus, onDelete, onEdit }) {
       onDelete(task.id);
     }
   }
+
+  // 7. Render task card
 
   return (
     <article className="bg-white border border-gray-200 rounded-2xl p-4 hover:shadow-sm transition-shadow">
@@ -114,7 +137,7 @@ export default function TaskItem({ task, onStatus, onDelete, onEdit }) {
             type="button"
             aria-label="Task actions"
             aria-expanded={showMenu}
-            onClick={() => setShowMenu(!showMenu)}
+            onClick={() => setShowMenu((prev) => !prev)}
             className="p-2 rounded-lg"
           >
             <MoreHorizontal size={20} />
@@ -203,30 +226,88 @@ export default function TaskItem({ task, onStatus, onDelete, onEdit }) {
         </span>
       </div>
 
-      {/* Subtask progress */}
+      {/* Subtask management */}
 
       {subtasks.length > 0 && (
         <div className="mt-4 pt-3 border-t border-gray-100">
-          <div className="flex items-center justify-between text-xs mb-2">
+          {/* Expand or collapse subtasks */}
+
+          <button
+            type="button"
+            aria-expanded={showSubtasks}
+            onClick={() => setShowSubtasks((prev) => !prev)}
+            className="w-full flex items-center justify-between gap-2 text-xs mb-3"
+            style={{
+              background: "transparent",
+              padding: 0,
+              border: "none",
+            }}
+          >
             <span className="flex items-center gap-2 text-gray-500">
               <CheckSquare size={15} />
-              Subtask progress
+              Subtasks
             </span>
 
-            <span className="text-primary font-medium">
+            <span className="flex items-center gap-2 text-primary font-medium">
               {completedSubtasks}/{subtasks.length}
+              <span>· {progress}%</span>
+              {showSubtasks ? (
+                <ChevronUp size={16} />
+              ) : (
+                <ChevronDown size={16} />
+              )}
             </span>
-          </div>
+          </button>
 
-          <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
+          {/* Progress bar */}
+
+          <div
+            role="progressbar"
+            aria-label={`Subtask progress for ${task.title}`}
+            aria-valuenow={progress}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden"
+          >
             <div
-              className="h-full rounded-full transition-all"
+              className="h-full rounded-full transition-all duration-300"
               style={{
                 width: `${progress}%`,
                 backgroundColor: "#8054D5",
               }}
             />
           </div>
+
+          {/* Expandable subtask list */}
+
+          {showSubtasks && (
+            <div className="flex flex-col gap-2 mt-3">
+              {subtasks.map((item) => (
+                <label
+                  key={item.id}
+                  className="flex items-center gap-3 bg-gray-50 hover:bg-gray-100 rounded-xl p-3 cursor-pointer transition-colors"
+                >
+                  <input
+                    type="checkbox"
+                    checked={item.completed}
+                    disabled={!onToggleSubtask}
+                    onChange={() => onToggleSubtask?.(task.id, item.id)}
+                    className="w-4 h-4 shrink-0 accent-[#8054D5] cursor-pointer"
+                  />
+
+                  <span
+                    className={`text-sm break-words min-w-0 ${
+                      item.completed
+                        ? "line-through text-gray-400"
+                        : "text-gray-700"
+                    }`}
+                  >
+                    {item.title}
+                  </span>
+                </label>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </article>

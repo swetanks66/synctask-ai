@@ -16,7 +16,14 @@ const columns = [
   },
 ];
 
-export default function TaskList({ tasks, board, onStatus, onDelete, onEdit }) {
+export default function TaskList({
+  tasks,
+  board,
+  onStatus,
+  onDelete,
+  onEdit,
+  onToggleSubtask,
+}) {
   // Kanban board view
 
   if (board) {
@@ -55,6 +62,7 @@ export default function TaskList({ tasks, board, onStatus, onDelete, onEdit }) {
                     onStatus={onStatus}
                     onDelete={onDelete}
                     onEdit={onEdit}
+                    onToggleSubtask={onToggleSubtask}
                   />
                 ))}
 
@@ -100,6 +108,7 @@ export default function TaskList({ tasks, board, onStatus, onDelete, onEdit }) {
           onStatus={onStatus}
           onDelete={onDelete}
           onEdit={onEdit}
+          onToggleSubtask={onToggleSubtask}
         />
       ))}
     </div>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { X, ListPlus, Plus, Trash2 } from "lucide-react";
+import { X, ListPlus, Plus, Trash2, ListChecks } from "lucide-react";
 
 export default function TaskForm({
   onClose,
@@ -20,6 +20,17 @@ export default function TaskForm({
 
   const [subtask, setSubtask] = useState("");
   const [error, setError] = useState("");
+
+  const totalSubtasks = form.subtasks.length;
+
+  const completedSubtasks = form.subtasks.filter(
+    (item) => item.completed,
+  ).length;
+
+  const subtaskProgress =
+    totalSubtasks > 0
+      ? Math.round((completedSubtasks / totalSubtasks) * 100)
+      : 0;
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -267,7 +278,36 @@ export default function TaskForm({
           {/* Subtasks */}
 
           <div className="border-t border-gray-100 pt-4">
-            <h3 className="font-semibold mb-3">Subtasks</h3>
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <ListChecks size={20} className="text-primary" />
+
+                <h3 className="font-semibold">Subtasks</h3>
+              </div>
+
+              {totalSubtasks > 0 && (
+                <span className="text-sm font-semibold text-primary">
+                  {subtaskProgress}%
+                </span>
+              )}
+            </div>
+
+            {totalSubtasks > 0 && (
+              <div className="mb-4">
+                <div className="h-2 bg-primary-light rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-primary rounded-full transition-all duration-300"
+                    style={{
+                      width: `${subtaskProgress}%`,
+                    }}
+                  />
+                </div>
+
+                <p className="text-xs text-gray-500 mt-2">
+                  {completedSubtasks} of {totalSubtasks} subtasks completed
+                </p>
+              </div>
+            )}
 
             {form.subtasks.map((item) => (
               <div

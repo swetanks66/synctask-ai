@@ -540,6 +540,29 @@ Google Gemini is integrated into the application as a runtime feature for genera
 
 Development involved local implementation, integration, testing and iterative refinement of the application.
 
+## Live Deployment
+
+SyncTask AI is deployed and accessible online.
+
+| Resource          | Link                                                             |
+| ----------------- | ---------------------------------------------------------------- |
+| Live Application  | [Open SyncTask AI](https://synctask-ai.vercel.app)               |
+| GitHub Repository | [Source Code](https://github.com/swetanks66/synctask-ai)         |
+| Backend API       | [Health Check](https://synctask-ai-gxht.onrender.com/api/health) |
+
+### Production Infrastructure
+
+- Frontend: Vercel
+- Backend: Render
+- Database: MongoDB Atlas
+- AI Integration: Google Gemini
+
+### Hosting Note
+
+The backend uses Render's free hosting tier.
+The first request after inactivity may take 50 seconds
+or longer due to cold starts.
+
 ---
 
 ## Developer

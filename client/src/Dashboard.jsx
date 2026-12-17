@@ -22,6 +22,7 @@ import StatsCard from "./components/StatsCard.jsx";
 import TaskForm from "./components/TaskForm.jsx";
 import TaskFilters from "./components/TaskFilters.jsx";
 import KanbanBoard from "./components/KanbanBoard.jsx";
+import Insights from "./components/Insights.jsx";
 
 import {
   getTasks,
@@ -359,6 +360,8 @@ export default function Dashboard() {
     }, "Unable to update subtask.");
   }
 
+  const isInsightsView = view === "Insights";
+
   // 15. Dashboard layout
 
   return (
@@ -369,48 +372,55 @@ export default function Dashboard() {
 
       {/* Main dashboard */}
 
-      <main className="panel main">
-        <Greeting name={user?.name?.split(" ")[0] || "User"} tasks={tasks} />
+      <main className="panel main min-w-0">
+        {!isInsightsView && (
+          <>
+            <Greeting
+              name={user?.name?.split(" ")[0] || "User"}
+              tasks={tasks}
+            />
 
-        {/* Dashboard statistics */}
+            {/* Dashboard statistics */}
 
-        <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 my-4">
-          <StatsCard
-            title="Total tasks"
-            value={totalTasks}
-            icon={ListTodo}
-            color="#8054D5"
-            background="#EEE5FC"
-            description="All your tasks"
-          />
+            <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 my-4">
+              <StatsCard
+                title="Total tasks"
+                value={totalTasks}
+                icon={ListTodo}
+                color="#8054D5"
+                background="#EEE5FC"
+                description="All your tasks"
+              />
 
-          <StatsCard
-            title="In progress"
-            value={inProgressTasks}
-            icon={Clock}
-            color="#C48A35"
-            background="#FFF1DC"
-            description="Currently working"
-          />
+              <StatsCard
+                title="In progress"
+                value={inProgressTasks}
+                icon={Clock}
+                color="#C48A35"
+                background="#FFF1DC"
+                description="Currently working"
+              />
 
-          <StatsCard
-            title="Completed"
-            value={completedTasks}
-            icon={CircleCheck}
-            color="#559B7E"
-            background="#E3F4EB"
-            description="Successfully done"
-          />
+              <StatsCard
+                title="Completed"
+                value={completedTasks}
+                icon={CircleCheck}
+                color="#559B7E"
+                background="#E3F4EB"
+                description="Successfully done"
+              />
 
-          <StatsCard
-            title="Overdue"
-            value={overdueTasks}
-            icon={CalendarX}
-            color="#D65D67"
-            background="#FCE8EA"
-            description="Needs attention"
-          />
-        </div>
+              <StatsCard
+                title="Overdue"
+                value={overdueTasks}
+                icon={CalendarX}
+                color="#D65D67"
+                background="#FCE8EA"
+                description="Needs attention"
+              />
+            </div>
+          </>
+        )}
 
         {/* API error message */}
 
@@ -447,43 +457,47 @@ export default function Dashboard() {
           </div>
         )}
 
-        {/* Task section header */}
+        {!isInsightsView && (
+          <>
+            {/* Task section header */}
 
-        <div className="flex items-center justify-between gap-3 my-5">
-          <div>
-            <h2 className="font-bold text-xl">
-              {view === "Overview" ? "My tasks" : view}
-            </h2>
+            <div className="flex items-center justify-between gap-3 my-5">
+              <div>
+                <h2 className="font-bold text-xl">
+                  {view === "Overview" ? "My tasks" : view}
+                </h2>
 
-            <p className="text-sm text-gray-500 mt-1">
-              {filteredTasks.length}{" "}
-              {filteredTasks.length === 1 ? "task" : "tasks"}
-            </p>
-          </div>
+                <p className="text-sm text-gray-500 mt-1">
+                  {filteredTasks.length}{" "}
+                  {filteredTasks.length === 1 ? "task" : "tasks"}
+                </p>
+              </div>
 
-          <button
-            type="button"
-            disabled={loading || saving || loadFailed}
-            onClick={() => openTaskForm()}
-            style={{
-              backgroundColor: "#8054D5",
-              color: "#FFFFFF",
-            }}
-            className="rounded-xl px-4 py-3 flex items-center gap-2 disabled:opacity-50"
-          >
-            <Plus size={18} />
-            Create task
-          </button>
-        </div>
+              <button
+                type="button"
+                disabled={loading || saving || loadFailed}
+                onClick={() => openTaskForm()}
+                style={{
+                  backgroundColor: "#8054D5",
+                  color: "#FFFFFF",
+                }}
+                className="rounded-xl px-4 py-3 flex items-center gap-2 disabled:opacity-50"
+              >
+                <Plus size={18} />
+                Create task
+              </button>
+            </div>
 
-        {/* Search and filters */}
+            {/* Search and filters */}
 
-        <TaskFilters
-          query={query}
-          setQuery={setQuery}
-          filters={filters}
-          setFilters={setFilters}
-        />
+            <TaskFilters
+              query={query}
+              setQuery={setQuery}
+              filters={filters}
+              setFilters={setFilters}
+            />
+          </>
+        )}
 
         {/* Loading state */}
 
@@ -513,6 +527,8 @@ export default function Dashboard() {
               Try again
             </button>
           </div>
+        ) : isInsightsView ? (
+          <Insights tasks={tasks} />
         ) : view === "Board" ? (
           /* Kanban board */
 

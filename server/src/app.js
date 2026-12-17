@@ -1,8 +1,11 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
+
 import authRoutes from "./routes/authRoutes.js";
 import taskRoutes from "./routes/taskRoutes.js";
+import aiRoutes from "./routes/aiRoutes.js";
+
 const app = express();
 
 // Security middleware
@@ -45,10 +48,11 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-// Authentication routes
+// Application routes
 
 app.use("/api/auth", authRoutes);
 app.use("/api/tasks", taskRoutes);
+app.use("/api/ai", aiRoutes);
 
 // Handle unknown routes
 

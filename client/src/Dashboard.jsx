@@ -1,7 +1,18 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
+
 import { useAuth } from "./context/AuthContext.jsx";
 
-import { ListTodo, Clock, CircleCheck, CalendarX, Plus } from "lucide-react";
+import {
+  ListTodo,
+  Clock,
+  CircleCheck,
+  CalendarX,
+  Plus,
+  LoaderCircle,
+  AlertCircle,
+  RefreshCw,
+  X,
+} from "lucide-react";
 
 import Sidebar from "./components/Sidebar.jsx";
 import TaskList from "./components/TaskList.jsx";
@@ -12,55 +23,54 @@ import TaskForm from "./components/TaskForm.jsx";
 import TaskFilters from "./components/TaskFilters.jsx";
 import KanbanBoard from "./components/KanbanBoard.jsx";
 
-// Get today's date
+import {
+  getTasks,
+  createTask,
+  updateTask,
+  updateTaskStatus,
+  deleteTask as deleteTaskAPI,
+  updateSubtask,
+} from "./services/taskService.js";
+
+// Get today's local date
 
 const today = () => new Date().toLocaleDateString("en-CA");
 
-// Initial sample tasks
+// Extract API error message
 
-const initial = [
-  {
-    id: 1,
-    title: "Design dashboard layout",
-    description: "",
-    category: "Work",
-    priority: "High",
-    status: "In Progress",
-    minutes: 45,
-    dueDate: today(),
-    subtasks: [],
-  },
-  {
-    id: 2,
-    title: "Practice TypeScript",
-    description: "",
-    category: "Learning",
-    priority: "Medium",
-    status: "To Do",
-    minutes: 30,
-    dueDate: today(),
-    subtasks: [],
-  },
-  {
-    id: 3,
-    title: "Initialize project",
-    description: "",
-    category: "Work",
-    priority: "Low",
-    status: "Completed",
-    minutes: 15,
-    dueDate: today(),
-    subtasks: [],
-  },
-];
+function getErrorMessage(error, fallback) {
+  return (
+    error.response?.data?.errors?.[0]?.message ||
+    error.response?.data?.message ||
+    fallback
+  );
+}
 
 export default function Dashboard() {
   const { user, logout } = useAuth();
+
   // 1. Application state
 
-  const [tasks, setTasks] = useState(initial);
+  const [tasks, setTasks] = useState([]);
 
-  const [view, setView] = useState("Overview");
+  const [loading, setLoading] = useState(true);
+
+  const [saving, setSaving] = useState(false);
+
+  const [error, setError] = useState("");
+
+  const [loadFailed, setLoadFailed] = useState(false);
+
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const mutationLock = useRef(false);
+
+  const [view, setView] = useState(() => {
+    return sessionStorage.getItem("synctask_view") || "Overview";
+  });
+  useEffect(() => {
+    sessionStorage.setItem("synctask_view", view);
+  }, [view]);
 
   const [query, setQuery] = useState("");
 
@@ -77,7 +87,43 @@ export default function Dashboard() {
 
   const [defaultStatus, setDefaultStatus] = useState("To Do");
 
-  // 2. Dashboard statistics
+  // 2. Fetch tasks from MongoDB
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadTasks() {
+      setLoading(true);
+      setError("");
+      setLoadFailed(false);
+
+      try {
+        const data = await getTasks();
+
+        if (active) {
+          setTasks(data);
+        }
+      } catch (error) {
+        if (active) {
+          setLoadFailed(true);
+
+          setError(getErrorMessage(error, "Unable to load your tasks."));
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadTasks();
+
+    return () => {
+      active = false;
+    };
+  }, [reloadKey]);
+
+  // 3. Dashboard statistics
 
   const totalTasks = tasks.length;
 
@@ -103,7 +149,7 @@ export default function Dashboard() {
     return deadline < currentDate;
   }).length;
 
-  // 3. Search and sidebar navigation
+  // 4. Search and sidebar navigation
 
   const categories = ["Work", "Personal", "Learning", "Health"];
 
@@ -135,7 +181,7 @@ export default function Dashboard() {
     );
   });
 
-  // 4. Filtering and sorting
+  // 5. Filtering and sorting
 
   const priorityOrder = {
     High: 1,
@@ -170,120 +216,160 @@ export default function Dashboard() {
           return a.title.localeCompare(b.title);
 
         case "oldest":
-          return tasks.indexOf(a) - tasks.indexOf(b);
+          return (
+            new Date(a.createdAt || 0).getTime() -
+            new Date(b.createdAt || 0).getTime()
+          );
 
         case "newest":
         default:
-          return tasks.indexOf(b) - tasks.indexOf(a);
+          return (
+            new Date(b.createdAt || 0).getTime() -
+            new Date(a.createdAt || 0).getTime()
+          );
       }
     });
 
-  // 5. Open task creation modal
+  // 6. Open task creation modal
 
   function openTaskForm(status = "To Do") {
+    if (mutationLock.current) return;
+
+    setError("");
     setDefaultStatus(status);
     setEditingTask(null);
     setShowTaskForm(true);
   }
 
-  // 6. Open task editing modal
+  // 7. Open task editing modal
 
   function editTask(task) {
+    if (mutationLock.current) return;
+
+    setError("");
     setEditingTask(task);
     setShowTaskForm(true);
   }
 
-  // 7. Close task modal
+  // 8. Close task modal
 
   function closeTaskForm() {
+    if (mutationLock.current) return;
+
     setShowTaskForm(false);
     setEditingTask(null);
   }
 
-  // 8. Create or update task
+  // 9. Replace task with latest database response
 
-  function saveTask(taskData) {
-    if (editingTask) {
-      setTasks((prevTasks) =>
-        prevTasks.map((task) =>
-          task.id === editingTask.id
-            ? {
-                ...task,
-                ...taskData,
-                id: task.id,
-              }
-            : task,
-        ),
-      );
-    } else {
-      setTasks((prevTasks) => [
-        ...prevTasks,
-        {
-          ...taskData,
-          id: taskData.id ?? crypto.randomUUID(),
-        },
-      ]);
-    }
-
-    closeTaskForm();
-  }
-
-  // 9. Update task status
-
-  function updateStatus(id, status) {
+  function replaceTask(updatedTask) {
     setTasks((prevTasks) =>
       prevTasks.map((task) =>
-        task.id === id
-          ? {
-              ...task,
-              status,
-            }
-          : task,
+        task.id === updatedTask.id ? updatedTask : task,
       ),
     );
   }
 
-  // 10. Delete task
+  // 10. Execute a database mutation safely
 
-  function deleteTask(id) {
-    setTasks((prevTasks) => prevTasks.filter((task) => task.id !== id));
+  async function runMutation(action, fallback) {
+    if (mutationLock.current) return false;
+
+    mutationLock.current = true;
+
+    setSaving(true);
+    setError("");
+
+    try {
+      await action();
+
+      return true;
+    } catch (error) {
+      setError(getErrorMessage(error, fallback));
+
+      return false;
+    } finally {
+      mutationLock.current = false;
+
+      setSaving(false);
+    }
   }
 
-  // 11. Toggle individual subtask
+  // 11. Create or update task
 
-  function toggleSubtask(taskId, subtaskId) {
-    setTasks((prevTasks) =>
-      prevTasks.map((task) => {
-        if (task.id !== taskId) {
-          return task;
-        }
+  async function saveTask(taskData) {
+    const success = await runMutation(async () => {
+      if (editingTask) {
+        const updated = await updateTask(editingTask.id, taskData);
 
-        return {
-          ...task,
+        replaceTask(updated);
+      } else {
+        const created = await createTask(taskData);
 
-          subtasks: (task.subtasks || []).map((subtask) =>
-            subtask.id === subtaskId
-              ? {
-                  ...subtask,
-                  completed: !subtask.completed,
-                }
-              : subtask,
-          ),
-        };
-      }),
-    );
+        setTasks((prevTasks) => [created, ...prevTasks]);
+      }
+    }, "Unable to save task. Please try again.");
+
+    if (success) {
+      closeTaskForm();
+    }
   }
 
-  // 12. Dashboard layout
+  // 12. Update task status
+
+  async function updateStatus(id, status) {
+    const task = tasks.find((item) => item.id === id);
+
+    if (!task || task.status === status) return;
+
+    await runMutation(async () => {
+      const updated = await updateTaskStatus(id, status);
+
+      replaceTask(updated);
+    }, "Unable to update task status.");
+  }
+
+  // 13. Delete task
+
+  async function deleteTask(id) {
+    await runMutation(async () => {
+      await deleteTaskAPI(id);
+
+      setTasks((prevTasks) => prevTasks.filter((task) => task.id !== id));
+    }, "Unable to delete task.");
+  }
+
+  // 14. Toggle individual subtask
+
+  async function toggleSubtask(taskId, subtaskId) {
+    const task = tasks.find((item) => item.id === taskId);
+
+    const subtask = task?.subtasks?.find((item) => item.id === subtaskId);
+
+    if (!subtask) return;
+
+    await runMutation(async () => {
+      const updated = await updateSubtask(
+        taskId,
+        subtaskId,
+        !subtask.completed,
+      );
+
+      replaceTask(updated);
+    }, "Unable to update subtask.");
+  }
+
+  // 15. Dashboard layout
 
   return (
     <div className="layout">
       {/* Left sidebar */}
-      <Sidebar view={view} onView={setView} onLogout={logout} />
-      {/* Main dashboard */}
-      <main className="panel main">
-        {/* Greeting and Daily Momentum */}
 
+      <Sidebar view={view} onView={setView} onLogout={logout} />
+
+      {/* Main dashboard */}
+
+      <main className="panel main">
         <Greeting name={user?.name?.split(" ")[0] || "User"} tasks={tasks} />
 
         {/* Dashboard statistics */}
@@ -326,6 +412,41 @@ export default function Dashboard() {
           />
         </div>
 
+        {/* API error message */}
+
+        {error && !showTaskForm && (
+          <div
+            role="alert"
+            className="flex items-center gap-3 bg-red-50 text-red-600 rounded-xl p-4 my-4"
+          >
+            <AlertCircle size={20} className="shrink-0" />
+
+            <p className="flex-1 text-sm">{error}</p>
+
+            {!loadFailed && (
+              <button
+                type="button"
+                aria-label="Dismiss error"
+                onClick={() => setError("")}
+              >
+                <X size={18} />
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* Saving indicator */}
+
+        {saving && !showTaskForm && (
+          <div
+            role="status"
+            className="flex items-center gap-2 text-sm text-[#8054D5] my-3"
+          >
+            <LoaderCircle size={16} className="animate-spin" />
+            Saving changes...
+          </div>
+        )}
+
         {/* Task section header */}
 
         <div className="flex items-center justify-between gap-3 my-5">
@@ -342,8 +463,13 @@ export default function Dashboard() {
 
           <button
             type="button"
+            disabled={loading || saving || loadFailed}
             onClick={() => openTaskForm()}
-            className="bg-primary text-white rounded-xl px-4 py-3 flex items-center gap-2"
+            style={{
+              backgroundColor: "#8054D5",
+              color: "#FFFFFF",
+            }}
+            className="rounded-xl px-4 py-3 flex items-center gap-2 disabled:opacity-50"
           >
             <Plus size={18} />
             Create task
@@ -359,9 +485,37 @@ export default function Dashboard() {
           setFilters={setFilters}
         />
 
-        {/* Switch between Kanban and list view */}
+        {/* Loading state */}
 
-        {view === "Board" ? (
+        {loading ? (
+          <div
+            role="status"
+            className="flex flex-col items-center justify-center py-20"
+          >
+            <LoaderCircle size={36} className="animate-spin text-[#8054D5]" />
+
+            <p className="text-gray-500 mt-4">Loading your workspace...</p>
+          </div>
+        ) : loadFailed ? (
+          /* Failed request state */
+
+          <div className="flex flex-col items-center py-16">
+            <AlertCircle size={32} className="text-red-500 mb-4" />
+
+            <h3 className="font-semibold">Unable to load tasks</h3>
+
+            <button
+              type="button"
+              onClick={() => setReloadKey((prev) => prev + 1)}
+              className="flex items-center gap-2 mt-4"
+            >
+              <RefreshCw size={16} />
+              Try again
+            </button>
+          </div>
+        ) : view === "Board" ? (
+          /* Kanban board */
+
           <KanbanBoard
             tasks={filteredTasks}
             onStatus={updateStatus}
@@ -370,6 +524,8 @@ export default function Dashboard() {
             onAddTask={openTaskForm}
           />
         ) : (
+          /* Standard task list */
+
           <TaskList
             tasks={filteredTasks}
             board={false}
@@ -380,16 +536,51 @@ export default function Dashboard() {
           />
         )}
       </main>
-      {/* Right sidebar - AI assistant and focus engine */}
+
+      {/* Right sidebar */}
+
       <Assistant tasks={tasks} />
+
       {/* Create and edit task modal */}
+
       {showTaskForm && (
-        <TaskForm
-          task={editingTask}
-          defaultStatus={defaultStatus}
-          onClose={closeTaskForm}
-          onSave={saveTask}
-        />
+        <>
+          <TaskForm
+            task={editingTask}
+            defaultStatus={defaultStatus}
+            onClose={closeTaskForm}
+            onSave={saveTask}
+          />
+
+          {(saving || error) && (
+            <div
+              role={error ? "alert" : "status"}
+              className={`fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] rounded-xl shadow-lg px-5 py-3 text-sm flex items-center gap-2 ${
+                error ? "bg-red-50 text-red-600" : "bg-white text-[#8054D5]"
+              }`}
+            >
+              {saving ? (
+                <>
+                  <LoaderCircle size={18} className="animate-spin" />
+                  Saving task...
+                </>
+              ) : (
+                <>
+                  <AlertCircle size={18} />
+                  {error}
+
+                  <button
+                    type="button"
+                    aria-label="Dismiss error"
+                    onClick={() => setError("")}
+                  >
+                    <X size={16} />
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+        </>
       )}
     </div>
   );

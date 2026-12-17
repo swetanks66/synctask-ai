@@ -83,6 +83,7 @@ export function AuthProvider({ children }) {
 
   function logout() {
     sessionStorage.removeItem("synctask_token");
+    sessionStorage.removeItem("synctask_view");
     setUser(null);
   }
 

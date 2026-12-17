@@ -30,7 +30,7 @@ const categories = [
   { name: "Health", color: "#559B7E" },
 ];
 
-export default function Sidebar({ view, onView }) {
+export default function Sidebar({ view, onView, onLogout }) {
   return (
     <aside className="panel sidebar flex flex-col">
       {/* Brand */}
@@ -104,7 +104,10 @@ export default function Sidebar({ view, onView }) {
           <span>Settings</span>
         </button>
 
-        <button className="flex items-center gap-3 w-full px-3 py-2 rounded-lg hover:bg-red-50 text-sm text-red-500">
+        <button
+          className="flex items-center gap-3 w-full px-3 py-2 rounded-lg hover:bg-red-50 text-sm text-red-500"
+          onClick={onLogout}
+        >
           <LogOut size={18} />
           <span>Logout</span>
         </button>

@@ -1,86 +1,209 @@
 @import "tailwindcss";
+
+/* ========================================
+   1. SYNCTASK AI DESIGN SYSTEM
+======================================== */
+
 @theme {
   --color-primary: #8054d5;
+  --color-primary-light: #eee5fc;
   --color-background: #f3f2f7;
   --color-surface: #ffffff;
   --color-heading: #25232c;
+  --color-muted: #777183;
+  --color-success: #559b7e;
+  --color-danger: #d65d67;
+  --color-warning: #c48a35;
 }
+
+/* ========================================
+   2. GLOBAL BASE STYLES
+======================================== */
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    min-height: 100%;
+    scrollbar-width: thin;
+    scrollbar-color: #d8c9f5 transparent;
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    background: #f3f2f7;
+    color: #25232c;
+    font-family: Inter, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #root {
+    min-height: 100vh;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    border: 0;
+    background: #f3f0f8;
+    border-radius: 10px;
+    padding: 10px;
+    color: inherit;
+    transition:
+      background-color 0.2s ease,
+      opacity 0.2s ease,
+      filter 0.2s ease;
+  }
+
+  button:hover:not(:disabled) {
+    filter: brightness(0.96);
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #8054d5;
+    outline-offset: 2px;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    border: 1px solid #e5e1ec;
+    border-radius: 9px;
+    padding: 10px;
+    min-width: 0;
+    background: white;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: #8054d5;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  h1 {
+    font-size: 30px;
+    font-weight: 700;
+  }
+
+  h2 {
+    font-size: 20px;
+    font-weight: 650;
+    margin: 16px 0;
+  }
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 650;
+  }
+
+  small {
+    display: block;
+    color: #777183;
+    font-size: 12px;
+  }
+}
+
+/* ========================================
+   3. SCROLLBAR STYLING
+======================================== */
+
 * {
-  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: #d8c9f5 transparent;
 }
-body {
-  margin: 0;
-  background: #f3f2f7;
-  color: #25232c;
-  font-family: Inter, system-ui, sans-serif;
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
 }
-button,
-input,
-select {
-  font: inherit;
+
+::-webkit-scrollbar-track {
+  background: transparent;
 }
-button {
-  cursor: pointer;
-  border: 0;
-  background: #f3f0f8;
-  border-radius: 10px;
-  padding: 10px;
-  color: inherit;
+
+::-webkit-scrollbar-thumb {
+  background: #d8c9f5;
+  border-radius: 20px;
 }
-button:hover {
-  filter: brightness(0.96);
+
+::-webkit-scrollbar-thumb:hover {
+  background: #bba3e7;
 }
-button:focus-visible,
-input:focus-visible,
-select:focus-visible {
-  outline: 2px solid #8054d5;
-  outline-offset: 2px;
-}
-input,
-select {
-  border: 1px solid #e5e1ec;
-  border-radius: 9px;
-  padding: 10px;
-  min-width: 0;
-  background: white;
-}
-h1 {
-  font-size: 30px;
-  font-weight: 700;
-}
-h2 {
-  font-size: 20px;
-  font-weight: 650;
-  margin: 16px 0;
-}
-h3 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 650;
-}
-small {
-  display: block;
-  color: #777183;
-  font-size: 12px;
-}
+
+/* ========================================
+   4. DASHBOARD LAYOUT
+======================================== */
+
 .layout {
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr) 285px;
+  grid-template-rows: minmax(0, 1fr);
+
   gap: 16px;
   padding: 16px;
-  min-height: 100vh;
-  align-items: start;
+
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+
+  align-items: stretch;
+  overflow: hidden;
 }
+
+.layout > * {
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ========================================
+   5. SHARED PANELS
+======================================== */
+
 .panel {
   background: white;
   border-radius: 22px;
   padding: 20px;
   box-shadow: 0 4px 24px #30205008;
+  min-width: 0;
 }
+
+/* ========================================
+   6. LEFT SIDEBAR
+======================================== */
+
 .sidebar {
-  min-height: calc(100vh - 32px);
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
 }
+
+.sidebar > * {
+  flex-shrink: 0;
+}
+
 .brand {
   display: flex;
   align-items: center;
@@ -89,35 +212,73 @@ small {
   white-space: nowrap;
   margin: 0 0 35px;
 }
+
 .brand span,
 .brand svg {
   color: #8054d5;
 }
+
 .sidebar nav {
   display: grid;
   gap: 6px;
-  margin: 12px 0 32px;
+  margin: 12px 0 20px;
 }
+
 .sidebar nav button {
   display: flex;
   gap: 12px;
   align-items: center;
   text-align: left;
   background: white;
+  min-height: 40px;
+  width: 100%;
 }
+
+.sidebar nav button:hover {
+  background: #f5f0fc;
+}
+
 .sidebar nav .active {
   background: #eee5fc;
   color: #8054d5;
+  font-weight: 600;
 }
+
+.sidebar nav svg {
+  flex-shrink: 0;
+}
+
 .category {
   padding: 8px;
   color: #686477;
 }
+
+/* ========================================
+   7. MAIN DASHBOARD
+======================================== */
+
+.main {
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+/* ========================================
+   8. GREETING AND MOMENTUM
+======================================== */
+
 .hero {
   padding: 25px;
   border-radius: 16px;
   background: linear-gradient(120deg, #eee5fc, #e3eef9);
 }
+
 .progress {
   height: 7px;
   background: #dcd0f3;
@@ -125,45 +286,73 @@ small {
   margin: 20px 0 6px;
   overflow: hidden;
 }
+
 .progress div {
   height: 100%;
   background: #8054d5;
+  transition: width 0.4s ease;
 }
+
+/* ========================================
+   9. STATISTICS
+======================================== */
+
 .stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   margin: 16px 0;
 }
+
 .stats div {
   padding: 16px;
   background: #f7f6fa;
   border-radius: 12px;
 }
+
 .stats strong {
   font-size: 26px;
 }
+
+/* ========================================
+   10. BUTTONS AND FORM ELEMENTS
+======================================== */
+
 .task-form {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
+
 .task-form input:first-child {
   flex: 1;
   min-width: 140px;
 }
+
 .primary {
   background: #8054d5;
   color: white;
 }
+
+.primary:hover:not(:disabled) {
+  background: #7043c5;
+}
+
 .search {
   width: 100%;
   margin: 16px 0;
 }
+
+/* ========================================
+   11. TASK LIST
+======================================== */
+
 .tasks {
   display: grid;
   gap: 9px;
+  min-width: 0;
 }
+
 .task {
   display: flex;
   align-items: center;
@@ -171,45 +360,82 @@ small {
   background: #f8f7fa;
   border-radius: 12px;
   padding: 12px;
+  min-width: 0;
 }
+
 .task-copy {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+.task-copy h3,
+.task-copy p {
+  overflow-wrap: anywhere;
+}
+
 .task input {
   accent-color: #8054d5;
 }
+
 .task select {
   font-size: 12px;
   max-width: 110px;
 }
+
 .done {
   text-decoration: line-through;
   color: #888;
 }
+
+/* ========================================
+   12. RIGHT ASSISTANT SIDEBAR
+======================================== */
+
 .right {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 16px;
+
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  overscroll-behavior: contain;
 }
+
+.right > * {
+  flex-shrink: 0;
+  min-width: 0;
+}
+
 .assistant {
   text-align: center;
 }
+
 .assistant h3 {
   color: #8054d5;
 }
+
 .assistant p {
   margin: 10px 0;
   color: #686477;
+  overflow-wrap: anywhere;
 }
+
 .assistant small {
   margin-top: 15px;
 }
+
 .orb {
   width: 112px;
   height: 112px;
-  margin: 30px auto;
+  margin: 24px auto;
   border-radius: 50%;
+
   background: radial-gradient(
     circle at 30% 25%,
     #f5ffff,
@@ -217,82 +443,66 @@ small {
     #e6d8ff 70%,
     #9372d9
   );
+
   box-shadow: 0 0 32px #c8adfa88;
+
+  animation: orb-float 5s ease-in-out infinite;
 }
+
+@keyframes orb-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
 .timer {
   font-size: 42px;
   font-weight: 650;
   margin: 15px 0;
+  font-variant-numeric: tabular-nums;
 }
+
+/* ========================================
+   13. KANBAN BOARD
+======================================== */
+
 .board {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
+  min-width: 0;
 }
+
 .board section {
   background: #f3f0f8;
   padding: 8px;
   border-radius: 12px;
+  min-width: 0;
 }
+
 .board .task {
   flex-wrap: wrap;
   background: white;
   margin-top: 8px;
 }
+
 .board .task-copy {
   flex-basis: 70%;
 }
-@media (max-width: 1100px) {
-  .layout {
-    grid-template-columns: 180px minmax(0, 1fr);
-  }
-  .right {
-    grid-column: 2;
-    grid-template-columns: 1fr 1fr;
-  }
-  .brand {
-    font-size: 15px;
-  }
+
+/* ========================================
+   14. TASK MODAL
+======================================== */
+
+[role="dialog"] {
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
-@media (max-width: 700px) {
-  .layout {
-    display: flex;
-    flex-direction: column;
-    padding: 10px;
-  }
-  .layout > * {
-    width: 100%;
-  }
-  .sidebar {
-    min-height: 0;
-  }
-  .sidebar nav {
-    display: flex;
-    flex-wrap: wrap;
-    margin: 8px 0;
-  }
-  .sidebar .category,
-  .sidebar > small {
-    display: none;
-  }
-  .brand {
-    margin: 0 0 12px;
-  }
-  .right {
-    display: grid;
-    grid-template-columns: 1fr;
-  }
-  .board {
-    grid-template-columns: 1fr;
-  }
-  .task {
-    flex-wrap: wrap;
-  }
-  .panel {
-    padding: 14px;
-  }
-}
-/* Task modal styling */
 
 [role="dialog"] button.bg-primary {
   background-color: #8054d5;
@@ -316,6 +526,10 @@ small {
   background-color: #ffffff;
 }
 
+[role="dialog"] textarea {
+  line-height: 1.6;
+}
+
 [role="dialog"] button {
   transition: background-color 0.2s ease;
 }
@@ -324,7 +538,21 @@ small {
   accent-color: #8054d5;
 }
 
-/* Task filters */
+/* Prevent dashboard scrolling behind modal */
+
+body:has([role="dialog"]) {
+  overflow: hidden;
+}
+
+.layout:has([role="dialog"]) > .main,
+.layout:has([role="dialog"]) > .sidebar,
+.layout:has([role="dialog"]) > .right {
+  overflow: hidden;
+}
+
+/* ========================================
+   15. TASK FILTERS
+======================================== */
 
 .task-filters select {
   min-height: 42px;
@@ -342,4 +570,391 @@ small {
 
 .task-filters input {
   padding-left: 40px;
+}
+
+/* ========================================
+   16. SMALL DESKTOP AND TABLET
+======================================== */
+
+@media (max-width: 1100px) {
+  .layout {
+    grid-template-columns: 190px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+
+    height: auto;
+    min-height: 100dvh;
+
+    align-items: start;
+    overflow: visible;
+  }
+
+  .sidebar {
+    grid-column: 1;
+    grid-row: 1 / 3;
+
+    position: sticky;
+    top: 16px;
+
+    height: calc(100dvh - 32px);
+  }
+
+  .main {
+    grid-column: 2;
+    grid-row: 1;
+
+    height: auto;
+    min-height: calc(100dvh - 32px);
+    overflow: visible;
+  }
+
+  .right {
+    grid-column: 2;
+    grid-row: 2;
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    height: auto;
+    overflow: visible;
+  }
+
+  .brand {
+    font-size: 15px;
+  }
+
+  .panel {
+    padding: 16px;
+  }
+}
+
+/* ========================================
+   17. MOBILE RESPONSIVENESS
+======================================== */
+
+@media (max-width: 700px) {
+  .layout {
+    display: flex;
+    flex-direction: column;
+
+    height: auto;
+    min-height: 100dvh;
+
+    padding: 10px;
+    gap: 12px;
+
+    overflow: visible;
+  }
+
+  .layout > * {
+    width: 100%;
+  }
+
+  .sidebar {
+    position: static;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .sidebar nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin: 8px 0;
+  }
+
+  .sidebar nav button {
+    font-size: 12px;
+    gap: 8px;
+  }
+
+  .sidebar nav svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .sidebar .category,
+  .sidebar > small {
+    display: none;
+  }
+
+  .brand {
+    margin: 0 0 12px;
+  }
+
+  .main {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .right {
+    display: grid;
+    grid-template-columns: 1fr;
+    height: auto;
+    overflow: visible;
+  }
+
+  .board {
+    grid-template-columns: 1fr;
+  }
+
+  .task {
+    flex-wrap: wrap;
+  }
+
+  .panel {
+    padding: 14px;
+    border-radius: 18px;
+  }
+
+  .hero {
+    padding: 18px;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .task-filters select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .timer {
+    font-size: 38px;
+  }
+}
+
+/* ========================================
+   18. ACCESSIBILITY
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ========================================
+   19. FINAL RESPONSIVE NAVIGATION
+======================================== */
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.sidebar-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.mobile-nav-controls {
+  display: none;
+}
+
+/* Tablet */
+
+@media (min-width: 701px) and (max-width: 1100px) {
+  .sidebar-header h2 {
+    font-size: 16px;
+  }
+
+  .sidebar-header {
+    gap: 6px;
+  }
+
+  .sidebar-header svg {
+    width: 22px;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 700px) {
+  html,
+  body,
+  #root {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  .layout {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: auto;
+    padding: 10px;
+    gap: 12px;
+    overflow: visible;
+  }
+
+  .layout > * {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    flex-shrink: 0;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    height: auto;
+    min-height: 0;
+    max-height: calc(100dvh - 20px);
+    padding: 12px;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .sidebar-header {
+    margin-bottom: 0;
+  }
+
+  .sidebar-header h2 {
+    font-size: 18px;
+    margin: 0;
+  }
+
+  .mobile-nav-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .sidebar-content {
+    display: none;
+  }
+
+  .sidebar-content.is-open {
+    display: flex;
+    padding-top: 20px;
+  }
+
+  .sidebar nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin: 10px 0;
+  }
+
+  .sidebar nav button {
+    min-width: 0;
+    min-height: 44px;
+    font-size: 13px;
+    padding: 8px;
+    gap: 8px;
+  }
+
+  .sidebar nav button span {
+    overflow-wrap: anywhere;
+  }
+
+  .main {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: auto;
+    overflow-x: clip;
+    overflow-y: visible;
+    padding: 14px;
+  }
+
+  .main h1 {
+    font-size: 24px;
+    overflow-wrap: anywhere;
+  }
+
+  .main h2 {
+    font-size: 18px;
+  }
+
+  .main article {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .right {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: visible;
+  }
+
+  .task-filters {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .task-filters select,
+  .task-filters input {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .recharts-responsive-container {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .timer {
+    font-size: 40px;
+  }
+}
+
+/* Small mobile screens */
+
+@media (max-width: 360px) {
+  .layout {
+    padding: 8px;
+    gap: 8px;
+  }
+
+  .panel {
+    padding: 12px;
+  }
+
+  .sidebar-header h2 {
+    font-size: 16px;
+  }
+
+  .sidebar-header {
+    gap: 6px;
+  }
+
+  .mobile-nav-controls {
+    gap: 5px;
+  }
+
+  .sidebar nav button {
+    font-size: 12px;
+  }
+
+  .main h1 {
+    font-size: 21px;
+  }
 }

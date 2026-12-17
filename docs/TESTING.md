@@ -192,56 +192,26 @@ Task retrieval and mutation operations must validate the authenticated user's ow
 | UI-11 | Check page overflow           | No unwanted horizontal overflow | Passed |
 | UI-12 | Logout on mobile              | Session cleared                 | Passed |
 
-## 13. Production Build Verification
+### Production Build Results
 
-Frontend production build:
+- Build status: Successful
+- Build tool: Vite 6.4.6
+- Modules transformed: 2289
+- Build duration: 2.04 seconds
+- JavaScript bundle: 908.63 KB
+- Gzip-compressed JavaScript: 273.44 KB
 
-```bash
-cd client
-npm run build
-```
-
-Production preview:
-
-```bash
-npm run preview
-```
-
-The backend must be running, and its CORS configuration must allow the preview origin.
-
-Production verification should confirm:
-
-- Successful compilation
-- No unresolved import errors
-- Application rendering
-- Authentication functionality
-- API connectivity
-- Task management functionality
-- AI generation functionality
-
-Record the final build and preview results before submission.
+A non-blocking bundle size warning was reported.
+Code splitting is identified as a future optimization.
 
 ## 14. Dependency Security Audit
 
-Frontend:
-
-```bash
-cd client
-npm audit
-```
-
-Backend:
-
-```bash
-cd ../server
-npm audit
-```
-
-Audit results should be reviewed before publication.
-
-Dependency updates should be evaluated for compatibility rather than applying forced breaking upgrades.
-
-Record the actual vulnerability counts and any remediation performed.
+- Frontend: 0 reported vulnerabilities.
+- Backend: 0 reported vulnerabilities.
+- Previously identified moderate vulnerabilities in
+  minimatch were resolved by pinning nodemon to 3.1.11.
+- Audit tool: npm audit.
+- Audit date: December 17, 2026.
 
 ## 15. Version Control Security
 

@@ -36,6 +36,18 @@ export default async function protect(req, res, next) {
       });
     }
 
+    // Verify authentication token version
+
+    const currentVersion = user.tokenVersion ?? 0;
+    const tokenVersion = decoded.tokenVersion ?? 0;
+
+    if (tokenVersion !== currentVersion) {
+      return res.status(401).json({
+        success: false,
+        message: "Session expired. Please sign in again.",
+      });
+    }
+
     req.user = user;
 
     next();

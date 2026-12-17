@@ -26,6 +26,26 @@ const userSchema = new mongoose.Schema(
       minlength: 8,
       select: false,
     },
+
+    // Password recovery fields
+
+    passwordResetToken: {
+      type: String,
+      select: false,
+    },
+
+    passwordResetExpires: {
+      type: Date,
+      select: false,
+    },
+
+    // Used to invalidate existing authentication tokens
+
+    tokenVersion: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
   },
 
   {

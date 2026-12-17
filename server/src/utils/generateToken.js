@@ -1,6 +1,6 @@
 import jwt from "jsonwebtoken";
 
-export default function generateToken(userId) {
+export default function generateToken(userId, tokenVersion = 0) {
   if (!process.env.JWT_SECRET) {
     throw new Error("JWT_SECRET is missing");
   }
@@ -8,6 +8,7 @@ export default function generateToken(userId) {
   return jwt.sign(
     {
       id: userId.toString(),
+      tokenVersion,
     },
     process.env.JWT_SECRET,
     {

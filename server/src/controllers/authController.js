@@ -26,7 +26,7 @@ export async function registerUser(req, res, next) {
       password,
     });
 
-    const token = generateToken(user._id);
+    const token = generateToken(user._id, user.tokenVersion ?? 0);
 
     return res.status(201).json({
       success: true,
@@ -76,7 +76,7 @@ export async function loginUser(req, res, next) {
       });
     }
 
-    const token = generateToken(user._id);
+    const token = generateToken(user._id, user.tokenVersion ?? 0);
 
     return res.status(200).json({
       success: true,

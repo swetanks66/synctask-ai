@@ -1,15 +1,16 @@
 import express from "express";
 import { body } from "express-validator";
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 
 import {
   registerUser,
   loginUser,
   getCurrentUser,
+  forgotPassword,
+  resetPassword,
 } from "../controllers/authController.js";
 
 import protect from "../middleware/authMiddleware.js";
-
 import validateRequest from "../middleware/validateRequest.js";
 
 const router = express.Router();
@@ -24,6 +25,33 @@ const authLimiter = rateLimit({
   message: {
     success: false,
     message: "Too many attempts. Try again later.",
+  },
+});
+
+// Limit password recovery email requests
+
+const forgotPasswordLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message:
+      "Too many password reset requests. Please try again after 15 minutes.",
+  },
+});
+
+// Limit password reset attempts
+
+const resetPasswordLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Too many password reset attempts. Please try again later.",
   },
 });
 
@@ -74,6 +102,48 @@ router.post(
   ],
   validateRequest,
   loginUser,
+);
+
+// Forgot password
+
+router.post(
+  "/forgot-password",
+  forgotPasswordLimiter,
+  [
+    body("email")
+      .isString()
+      .bail()
+      .trim()
+      .isEmail()
+      .withMessage("Enter a valid email address"),
+  ],
+  validateRequest,
+  forgotPassword,
+);
+
+// Reset password
+
+router.post(
+  "/reset-password",
+  resetPasswordLimiter,
+  [
+    body("token")
+      .isString()
+      .bail()
+      .matches(/^[a-f0-9]{64}$/)
+      .withMessage("Invalid password reset token"),
+
+    body("password")
+      .isString()
+      .bail()
+      .isLength({ min: 8 })
+      .withMessage("Password must be at least 8 characters")
+      .bail()
+      .custom((value) => Buffer.byteLength(value, "utf8") <= 72)
+      .withMessage("Password must not exceed 72 bytes"),
+  ],
+  validateRequest,
+  resetPassword,
 );
 
 // Protected user profile

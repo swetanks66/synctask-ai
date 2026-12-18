@@ -17,3 +17,26 @@ export async function getCurrentUser() {
 
   return response.data;
 }
+
+// Request password reset email
+
+export async function forgotPassword(email) {
+  const response = await api.post(
+    "/auth/forgot-password",
+    { email },
+    { timeout: 60000 },
+  );
+
+  return response.data;
+}
+
+// Reset password
+
+export async function resetPassword(token, password) {
+  const response = await api.post("/auth/reset-password", {
+    token,
+    password,
+  });
+
+  return response.data;
+}
